@@ -44,7 +44,11 @@
         "proxy": "Proxy Configuration",
         "proxyDesc": "Example: http://192.168.1.1:10080",
         "title": "`Webapp ${name} Config",
-        "autoIcon": "Auto fetch icon"
+        "autoIcon": "Auto fetch icon",
+        "userAgent": "User Agent",
+        "userAgentDesc": "Choose desktop or mobile UA",
+        "userAgentDesktop": "Desktop",
+        "userAgentMobile": "Mobile (Chrome)"
     },
     "menu": {
         "copyAlt": {

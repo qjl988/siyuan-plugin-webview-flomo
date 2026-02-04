@@ -20,8 +20,9 @@ export class SettingDialog {
                 const proxy = proxyElement.value;
                 const autoIcon = autoIconEl.checked;
                 const allowPopups = allowPopupsEl.checked;
+                const userAgent = userAgentEl.value;
                 if (callback) {
-                    callback({ title, css, script, proxy, autoIcon, allowPopups});
+                    callback({ title, css, script, proxy, autoIcon, allowPopups, userAgent});
                 }
             }
         });
@@ -37,6 +38,17 @@ export class SettingDialog {
         const autoIconEl: HTMLInputElement = this.addItem(i18n.setting.autoIcon, i18n.setting.autoIconDesc, 'checkbox', this.app.autoIcon);
         //@ts-ignore
         const allowPopupsEl: HTMLInputElement = this.addItem(i18n.allowPopups, i18n.allowPopups, 'checkbox', this.app.allowPopups);
+        //@ts-ignore
+        const userAgentEl: HTMLSelectElement = this.addItem(
+            i18n.setting.userAgent,
+            i18n.setting.userAgentDesc,
+            'select',
+            this.app.userAgent,
+            {
+                desktop: i18n.setting.userAgentDesktop,
+                mobile: i18n.setting.userAgentMobile,
+            },
+        );
         
     }
 

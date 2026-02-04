@@ -54,6 +54,7 @@ export default class WebAppPlugin extends Plugin {
       this.appsConfig[i].proxy = app.proxy;
       this.appsConfig[i].autoIcon = app.autoIcon;
       this.appsConfig[i].allowPopups = app.allowPopups;
+      this.appsConfig[i].userAgent = app.userAgent;
       let j = this.apps.findIndex((a) => a.name === app.name)
       this.apps[j] = new WebApp(app);
       this.loadApp(this.apps[j])
@@ -113,6 +114,7 @@ export default class WebAppPlugin extends Plugin {
           arr.forEach((a) => {
             a.autoIcon = a.autoIcon === true ? true : false;
             a.allowPopups = a.allowPopups === false ? false : true;
+            a.userAgent = a.userAgent === 'mobile' ? 'mobile' : 'desktop';
           })
           arr.forEach((conf) => {
             this.appsConfig.push(conf);
@@ -225,7 +227,8 @@ export default class WebAppPlugin extends Plugin {
         css: app.css,
         debug: app.debug,
         autoIcon: app.autoIcon,
-        allowPopups: app.allowPopups
+        allowPopups: app.allowPopups,
+        userAgent: app.userAgent
       },
       type: `${this.name}_${app.name}`,
       init() {

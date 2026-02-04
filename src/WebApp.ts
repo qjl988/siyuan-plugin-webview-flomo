@@ -16,6 +16,7 @@ export class WebApp {
   debug = false;
   internal = false;
   allowPopups = false;
+  userAgent = 'desktop';
   referer = '';
   openTab: () => void = null;
 
@@ -35,6 +36,7 @@ export class WebApp {
     this.referer = options.referer || '';
     this.autoIcon = options.autoIcon || false;
     this.allowPopups = options.allowPopups || false;
+    this.userAgent = options.userAgent === 'mobile' ? 'mobile' : 'desktop';
     this.loadIcon();
   }
 

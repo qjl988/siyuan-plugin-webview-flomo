@@ -9,6 +9,7 @@
   let appproxy = "";
   let allowPopups = false;
   let autoIcon = false;
+  let userAgent = "desktop";
 
   const cancel = () => {
     reject();
@@ -34,6 +35,7 @@
         proxy: appproxy,
         autoIcon: autoIcon,
         allowPopups: allowPopups,
+        userAgent: userAgent,
       };
       plugin.addApp(options);
       dialog.destroy();
@@ -100,6 +102,18 @@
       id="allowPopups"
       bind:value={allowPopups}
     />
+  </div>
+  <div class="b3-dialog-input">
+    <label for="userAgent">{i18n.setting.userAgent}</label>
+    <select
+      class="b3-select fn__block"
+      name="userAgent"
+      id="userAgent"
+      bind:value={userAgent}
+    >
+      <option value="desktop">{i18n.setting.userAgentDesktop}</option>
+      <option value="mobile">{i18n.setting.userAgentMobile}</option>
+    </select>
   </div>
   <div class="b3-dialog-input">
     <label for="autoIcon">{i18n.setting.autoIcon}</label>

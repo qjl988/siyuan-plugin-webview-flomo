@@ -186,6 +186,7 @@
             app.proxy = newApp.proxy;
             app.autoIcon = newApp.autoIcon;
             app.allowPopups = newApp.allowPopups;
+            app.userAgent = newApp.userAgent;
             // apps = [...apps]; //刷新
             plugin.updateApp(app).then(() => {
               loadDataFromPlugin();

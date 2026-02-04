@@ -37,6 +37,8 @@ export function createWebappViewBlock(app: WebApp) {
             script: app.script,
             css: app.css,
             debug: app.debug,
+            allowPopups: app.allowPopups,
+            userAgent: app.userAgent,
         },
     });
     navigator.clipboard.writeText(content);

@@ -6,6 +6,9 @@ import WebAppPlugin from '..';
 import { nativeImage } from './electron';
 import { Electron } from '@/electron';
 
+const MOBILE_CHROME_USER_AGENT =
+  'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
+
 function base64ToDataURL(
   base64: string,
   mime: string,
@@ -38,10 +41,13 @@ export const renderView = (context: { element: Element, data: WebApp }, plugin: 
   /**
    * Webview Implement
    */
+  const userAgent =
+    context.data.userAgent === 'mobile' ? MOBILE_CHROME_USER_AGENT : '';
+  const userAgentAttr = userAgent ? `useragent="${userAgent}"` : '';
   context.element.innerHTML = `
   <div style="display: flex" class="webapp-view fn__flex-column fn__flex fn__flex-1 ${context.data.name}__custom-tab">
       <webview allowfullscreen style="border: none" class="fn__flex-column fn__flex  fn__flex-1" src="${context.data.url}"
-        ${context.data.proxy ? 'partition="' + context.data.name + '"' : ''} ${context.data.allowPopups ? 'allowpopups' : ''}></webview>
+        ${context.data.proxy ? 'partition="' + context.data.name + '"' : ''} ${context.data.allowPopups ? 'allowpopups' : ''} ${userAgentAttr}></webview>
       <div class="webapp-view-controller">
         <span class="pointer handle"><svg><use xlink:href="#iconSettings"></use></svg></span> 
         <span class="pointer func home"><svg><use xlink:href="#iconLanguage"></use></svg>${plugin.i18n.home}</span>
@@ -53,6 +59,8 @@ export const renderView = (context: { element: Element, data: WebApp }, plugin: 
         <span class="pointer func zoomOut"><svg><use xlink:href="#iconZoomOut"></use></svg>${plugin.i18n.zoomOut}</span>
         <span class="pointer func zoomRecovery"><svg><use xlink:href="#iconSearch"></use></svg>${plugin.i18n.zoomRecovery}</span>
         <span>|</span>
+        <span class="pointer func uaToggle"><svg><use xlink:href="#iconSettings"></use></svg><span class="ua-label"></span></span>
+        <span>|</span>
         <span class="pointer func devtool"><svg><use xlink:href="#iconInlineCode"></use></svg>${plugin.i18n.devtool}</span>
       </div>
       <div class="webapp-view-cover fn__none" style="position: absolute; top: 0; left: 0; height: 100%; width: 100%;"></div>
@@ -60,14 +68,68 @@ export const renderView = (context: { element: Element, data: WebApp }, plugin: 
   const webview = context.element.querySelector("webview") as any;
   const cover = context.element.querySelector('.webapp-view-cover');
   const controller = context.element.querySelector('.webapp-view-controller');
+  const uaToggle = controller.querySelector('.uaToggle') as HTMLSpanElement;
+  const uaLabel = controller.querySelector('.uaToggle .ua-label') as HTMLSpanElement;
+  const desktopUserAgentFallback = navigator.userAgent;
+  let desktopUserAgent = '';
+
+  const getDesktopUserAgent = () => desktopUserAgent || desktopUserAgentFallback;
+  const getMobileLabel = () =>
+    plugin.i18n?.setting?.userAgentMobile || 'Mobile (Chrome)';
+  const getDesktopLabel = () =>
+    plugin.i18n?.setting?.userAgentDesktop || 'Desktop';
+  const updateUaLabel = () => {
+    if (!uaLabel) {
+      return;
+    }
+    const label =
+      context.data.userAgent === 'mobile' ? getMobileLabel() : getDesktopLabel();
+    uaLabel.textContent = `UA:${label}`;
+  };
+
+  updateUaLabel();
+  const persistUserAgent = (mode: string) => {
+    if (!plugin || !context.data?.name) {
+      return;
+    }
+    const configIndex = plugin.appsConfig?.findIndex(
+      (v) => v.name === context.data.name,
+    );
+    if (configIndex >= 0) {
+      plugin.appsConfig[configIndex].userAgent = mode;
+    }
+    const appIndex = plugin.apps?.findIndex(
+      (v) => v.name === context.data.name,
+    );
+    if (appIndex >= 0) {
+      plugin.apps[appIndex].userAgent = mode;
+    }
+    plugin.updateStorage?.();
+  };
   // disable popups
   
 
   webview.addEventListener("dom-ready", () => {
+    if (!desktopUserAgent && context.data.userAgent !== 'mobile') {
+      desktopUserAgent = webview.getUserAgent();
+    }
     controller.querySelector('.home').addEventListener('click', () => {
       webview.src = context.data.url;
     });
     controller.querySelector('.refresh').addEventListener('click', () => {
+      webview.reload();
+    });
+    uaToggle?.addEventListener('click', () => {
+      const nextMode =
+        context.data.userAgent === 'mobile' ? 'desktop' : 'mobile';
+      context.data.userAgent = nextMode;
+      updateUaLabel();
+      const ua =
+        nextMode === 'mobile' ? MOBILE_CHROME_USER_AGENT : getDesktopUserAgent();
+      if (ua) {
+        webview.setUserAgent(ua);
+      }
+      persistUserAgent(nextMode);
       webview.reload();
     });
     let zoom = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.5, 2, 2.5, 3];

@@ -44,7 +44,11 @@
         "proxy": "代理配置",
         "proxyDesc": "例如: http://192.168.1.1:10080",
         "title": "`Webapp ${name} 设置",
-        "autoIcon": "自动获取图标"
+        "autoIcon": "自动获取图标",
+        "userAgent": "UA 标识",
+        "userAgentDesc": "选择桌面端或移动端 UA",
+        "userAgentDesktop": "桌面端",
+        "userAgentMobile": "移动端（Chrome）"
     },
     "menu": {
         "copyAlt": {
